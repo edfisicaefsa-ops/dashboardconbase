@@ -134,12 +134,14 @@ export async function fbLoginWithGoogle() {
 export async function fbLogout() {
   await signOut(auth);
 }
+
 export async function fbSendPasswordReset(email) {
   const cleanEmail = String(email || '').trim().toLowerCase();
-  if (!cleanEmail) throw new Error('Ingresá tu correo electrónico.');
+  if (!cleanEmail) throw new Error('Ingresá un correo electrónico válido.');
   await sendPasswordResetEmail(auth, cleanEmail);
   return { ok: true };
 }
+
 async function createAuthUserWithoutLogout(email, password) {
   const appName = 'AdminWorker_' + Date.now();
   const secondaryApp = initializeApp(firebaseConfig, appName);

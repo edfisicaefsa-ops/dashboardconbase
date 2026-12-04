@@ -287,40 +287,11 @@ async function onGoogleLogin() {
 
 function openForgotPasswordModal() {
   const msg = getRecoveryMessage(state.cache.config);
-  const currentEmail = (document.getElementById('login-usuario')?.value || '').trim();
-
   openModal(
     'Recuperar Contraseña',
-    `
-      <form id="forgot-pwd-form" class="stack-md">
-        <p class="item-meta" style="margin:0; line-height:1.45;">
-          Ingresá tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.
-        </p>
-        <div class="field">
-          <label for="forgot-email">Correo electrónico</label>
-          <input id="forgot-email" type="email" required value="${escapeAttr(currentEmail)}" placeholder="usuario@institucion.edu.ar" />
-        </div>
-        <button id="btn-send-reset" type="submit" class="btn btn-primary">Enviar correo de recuperación</button>
-        <p style="margin:4px 0 0 0; font-size:13px; color:var(--muted); line-height:1.4;">${escapeHtml(msg)}</p>
-      </form>
-    `,
+    `<p style="margin:0; font-size:15px; line-height:1.5;">${escapeHtml(msg)}</p>`,
     { translucent: true }
   );
-
-  document.getElementById('forgot-pwd-form').addEventListener('submit', async e => {
-    e.preventDefault();
-    const btn = document.getElementById('btn-send-reset');
-    btn.disabled = true;
-    try {
-      const email = document.getElementById('forgot-email').value;
-      await fbSendPasswordReset(email);
-      closeModal();
-      showToast('Si el correo está registrado, te enviamos el enlace de recuperación.', 'success');
-    } catch (err) {
-      showToast(err.message, 'error');
-      btn.disabled = false;
-    }
-  });
 }
 
 function logout() {
@@ -635,7 +606,7 @@ async function renderUsersTab(main) {
           <div class="list-item">
             <div class="item-main">
               <div class="item-title">${escapeHtml(u.Apellido)}, ${escapeHtml(u.Nombre)} · LP ${escapeHtml(u.LP)}</div>
-              <div class="item-meta">Rol: <strong>${escapeHtml(u.Rol)}</strong>${u.Email ? ` · Correo: ${escapeHtml(u.Email)}` : ' · Sin correo'}${u.Telefono ? ` · Teléfono: ${escapeHtml(u.Telefono)}` : ''}</div>
+              <div class="item-meta">Usuario: <strong>${escapeHtml(u.Usuario)}</strong> · Rol: <strong>${escapeHtml(u.Rol)}</strong>${u.Email ? ` · Correo: ${escapeHtml(u.Email)}` : ' · Sin correo'}${u.Telefono ? ` · Teléfono: ${escapeHtml(u.Telefono)}` : ''}</div>
             </div>
             <div class="row-gap">
               <span class="badge ${u.Activo === 'SI' ? 'badge-ok' : 'badge-bad'}">${u.Activo === 'SI' ? 'Activo' : 'Inactivo'}</span>
@@ -677,6 +648,10 @@ function openUserForm(user) {
       </div>
       <div class="row-gap">
         <div class="field">
+          <label>Usuario (login)</label>
+          <input name="Usuario" required value="${escapeAttr(user ? user.Usuario : '')}" />
+        </div>
+        <div class="field">
           <label>Correo Electrónico (obligatorio para Firebase)</label>
           <input name="Email" type="email" required value="${escapeAttr(user ? (user.Email || '') : '')}" placeholder="usuario@institucion.edu.ar" />
         </div>
@@ -709,6 +684,7 @@ function openUserForm(user) {
       </div>
       <div class="row-gap">
         <button type="submit" class="btn btn-primary" id="btn-save-user">Guardar</button>
+        ${isEdit ? `<button type="button" class="btn btn-secondary" id="btn-reset-user-pwd">Enviar enlace de recuperación</button>` : ''}
         ${isEdit ? `<button type="button" class="btn btn-danger" id="btn-del-user">Eliminar</button>` : ''}
       </div>
     </form>
@@ -733,6 +709,29 @@ function openUserForm(user) {
       saveBtn.disabled = false;
     }
   });
+
+  const resetPwdBtn = document.getElementById('btn-reset-user-pwd');
+  if (resetPwdBtn) {
+    resetPwdBtn.addEventListener('click', async () => {
+      const emailInput = document.querySelector('#user-form input[name="Email"]');
+      const targetEmail = (emailInput ? emailInput.value : (user.Email || '')).trim();
+      if (!targetEmail) {
+        showToast('El usuario no tiene un correo electrónico cargado.', 'error');
+        return;
+      }
+      resetPwdBtn.disabled = true;
+      setUiBlocked(true, 'Enviando enlace de recuperación...');
+      try {
+        await fbSendPasswordReset(targetEmail);
+        showToast(`Enlace de recuperación enviado a ${targetEmail}.`, 'success');
+      } catch (err) {
+        showToast(err.message, 'error');
+      } finally {
+        setUiBlocked(false);
+        resetPwdBtn.disabled = false;
+      }
+    });
+  }
 
   const delBtn = document.getElementById('btn-del-user');
   if (delBtn) {
@@ -817,7 +816,7 @@ async function renderProfessorsAdminTab(main) {
       <div class="list-item clickable" data-open-prof="${escapeAttr(p.LP)}">
         <div class="item-main">
           <div class="item-title">${escapeHtml(p.Apellido)}, ${escapeHtml(p.Nombre)} · LP ${escapeHtml(p.LP)}</div>
-          <div class="item-meta">${p.Email ? `Correo: <strong>${escapeHtml(p.Email)}</strong>` : 'Sin correo'}${p.Telefono ? ` · Teléfono: ${escapeHtml(p.Telefono)}` : ' · Sin teléfono'}</div>
+          <div class="item-meta">Usuario: <strong>${escapeHtml(p.Usuario)}</strong>${p.Email ? ` · Correo: ${escapeHtml(p.Email)}` : ' · Sin correo'}${p.Telefono ? ` · Teléfono: ${escapeHtml(p.Telefono)}` : ' · Sin teléfono'}</div>
         </div>
         <div class="row-gap">
           <span class="badge ${p.Activo === 'SI' ? 'badge-ok' : 'badge-bad'}">${p.Activo === 'SI' ? 'Activo' : 'Inactivo'}</span>
