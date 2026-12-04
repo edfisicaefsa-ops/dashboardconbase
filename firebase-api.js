@@ -8,7 +8,8 @@ import {
   createUserWithEmailAndPassword,
   updatePassword,
   EmailAuthProvider,
-  reauthenticateWithCredential
+  reauthenticateWithCredential,
+  sendPasswordResetEmail
 } from "https://www.gstatic.com/firebasejs/13.4.0/firebase-auth.js";
 import {
   getFirestore,
@@ -133,7 +134,12 @@ export async function fbLoginWithGoogle() {
 export async function fbLogout() {
   await signOut(auth);
 }
-
+export async function fbSendPasswordReset(email) {
+  const cleanEmail = String(email || '').trim().toLowerCase();
+  if (!cleanEmail) throw new Error('Ingresá tu correo electrónico.');
+  await sendPasswordResetEmail(auth, cleanEmail);
+  return { ok: true };
+}
 async function createAuthUserWithoutLogout(email, password) {
   const appName = 'AdminWorker_' + Date.now();
   const secondaryApp = initializeApp(firebaseConfig, appName);
