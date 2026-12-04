@@ -664,7 +664,7 @@ function openUserForm(user) {
         ${isEdit ? '' : `
         <div class="field">
           <label>Contraseña inicial (mín. 6 car. o vacío si usa Google)</label>
-          <input name="Password" type="text" minlength="6" placeholder="Opcional si entra con Google" />
+          <input name="Password" type="text" minlength="6" value="Estudios" placeholder="Opcional si entra con Google" />
         </div>`}
         <div class="field">
           <label>Rol</label>
