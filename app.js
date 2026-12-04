@@ -1,4 +1,4 @@
-import { fbLoginWithEmail, fbLoginWithGoogle, fbLogout, fbCall } from './firebase-api.js';
+import { fbLoginWithEmail, fbLoginWithGoogle, fbLogout, fbSendPasswordReset, fbCall } from './firebase-api.js';
 const SESSION_KEY = 'efsa_session_v1';
 const BRANDING_KEY = 'efsa_branding_v1';
 const PAGE_SIZE_30 = 30;
@@ -287,11 +287,40 @@ async function onGoogleLogin() {
 
 function openForgotPasswordModal() {
   const msg = getRecoveryMessage(state.cache.config);
+  const currentEmail = (document.getElementById('login-usuario')?.value || '').trim();
+
   openModal(
     'Recuperar Contraseña',
-    `<p style="margin:0; font-size:15px; line-height:1.5;">${escapeHtml(msg)}</p>`,
+    `
+      <form id="forgot-pwd-form" class="stack-md">
+        <p class="item-meta" style="margin:0; line-height:1.45;">
+          Ingresá tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.
+        </p>
+        <div class="field">
+          <label for="forgot-email">Correo electrónico</label>
+          <input id="forgot-email" type="email" required value="${escapeAttr(currentEmail)}" placeholder="usuario@institucion.edu.ar" />
+        </div>
+        <button id="btn-send-reset" type="submit" class="btn btn-primary">Enviar correo de recuperación</button>
+        <p style="margin:4px 0 0 0; font-size:13px; color:var(--muted); line-height:1.4;">${escapeHtml(msg)}</p>
+      </form>
+    `,
     { translucent: true }
   );
+
+  document.getElementById('forgot-pwd-form').addEventListener('submit', async e => {
+    e.preventDefault();
+    const btn = document.getElementById('btn-send-reset');
+    btn.disabled = true;
+    try {
+      const email = document.getElementById('forgot-email').value;
+      await fbSendPasswordReset(email);
+      closeModal();
+      showToast('Si el correo está registrado, te enviamos el enlace de recuperación.', 'success');
+    } catch (err) {
+      showToast(err.message, 'error');
+      btn.disabled = false;
+    }
+  });
 }
 
 function logout() {
