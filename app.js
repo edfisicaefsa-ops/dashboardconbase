@@ -606,7 +606,7 @@ async function renderUsersTab(main) {
           <div class="list-item">
             <div class="item-main">
               <div class="item-title">${escapeHtml(u.Apellido)}, ${escapeHtml(u.Nombre)} · LP ${escapeHtml(u.LP)}</div>
-              <div class="item-meta">Usuario: <strong>${escapeHtml(u.Usuario)}</strong> · Rol: <strong>${escapeHtml(u.Rol)}</strong>${u.Email ? ` · Correo: ${escapeHtml(u.Email)}` : ' · Sin correo'}${u.Telefono ? ` · Teléfono: ${escapeHtml(u.Telefono)}` : ''}</div>
+              <div class="item-meta">Rol: <strong>${escapeHtml(u.Rol)}</strong>${u.Email ? ` · Correo: ${escapeHtml(u.Email)}` : ' · Sin correo'}${u.Telefono ? ` · Teléfono: ${escapeHtml(u.Telefono)}` : ''}</div>
             </div>
             <div class="row-gap">
               <span class="badge ${u.Activo === 'SI' ? 'badge-ok' : 'badge-bad'}">${u.Activo === 'SI' ? 'Activo' : 'Inactivo'}</span>
@@ -647,10 +647,6 @@ function openUserForm(user) {
         </div>
       </div>
       <div class="row-gap">
-        <div class="field">
-          <label>Usuario (login)</label>
-          <input name="Usuario" required value="${escapeAttr(user ? user.Usuario : '')}" />
-        </div>
         <div class="field">
           <label>Correo Electrónico (obligatorio para Firebase)</label>
           <input name="Email" type="email" required value="${escapeAttr(user ? (user.Email || '') : '')}" placeholder="usuario@institucion.edu.ar" />
@@ -792,7 +788,7 @@ async function renderProfessorsAdminTab(main) {
       <div class="list-item clickable" data-open-prof="${escapeAttr(p.LP)}">
         <div class="item-main">
           <div class="item-title">${escapeHtml(p.Apellido)}, ${escapeHtml(p.Nombre)} · LP ${escapeHtml(p.LP)}</div>
-          <div class="item-meta">Usuario: <strong>${escapeHtml(p.Usuario)}</strong>${p.Email ? ` · Correo: ${escapeHtml(p.Email)}` : ' · Sin correo'}${p.Telefono ? ` · Teléfono: ${escapeHtml(p.Telefono)}` : ' · Sin teléfono'}</div>
+          <div class="item-meta">${p.Email ? `Correo: <strong>${escapeHtml(p.Email)}</strong>` : 'Sin correo'}${p.Telefono ? ` · Teléfono: ${escapeHtml(p.Telefono)}` : ' · Sin teléfono'}</div>
         </div>
         <div class="row-gap">
           <span class="badge ${p.Activo === 'SI' ? 'badge-ok' : 'badge-bad'}">${p.Activo === 'SI' ? 'Activo' : 'Inactivo'}</span>
